@@ -40,16 +40,13 @@ function App() {
     setResult(null);
 
     try {
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
-
-  const response = await axios.post(
-    `${API_BASE_URL}/api/v1/review/`,
-  {
-    language,
-    code,
-  }
-  );
-
+      const response = await axios.post(
+        "http://127.0.0.1:8000/api/v1/review/",
+        {
+          language,
+          code,
+        }
+      );
 
       setResult(response.data);
     } catch (err) {
