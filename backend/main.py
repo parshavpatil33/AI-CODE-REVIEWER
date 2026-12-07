@@ -5,6 +5,27 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from ai.gemini_client import generate_ai_response
 from routes.review_routes import router as review_router
+import json
+from urllib.request import urlopen
+@app.get("/debug/egress")
+async def check_egress():
+    try:
+        with urlopen("https://ipinfo.io/json", timeout=10) as response:
+            data = json.loads(response.read().decode("utf-8"))
+
+        return {
+            "ip": data.get("ip"),
+            "city": data.get("city"),
+            "region": data.get("region"),
+            "country": data.get("country"),
+            "org": data.get("org")
+        }
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"IP location check failed: {exc}"
+        )
 
 
 # =====================================
