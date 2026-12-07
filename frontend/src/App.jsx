@@ -10,7 +10,6 @@ import {
   Bug,
   Zap,
   Clock3,
-  Upload,
   Play,
   CheckCircle2,
   AlertTriangle,
@@ -19,6 +18,15 @@ import {
   Terminal,
 } from "lucide-react";
 import "./App.css";
+
+// Use the local API during development and the deployed Render API in production.
+// VITE_API_URL can override either default through the environment configuration.
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV
+    ? "http://127.0.0.1:8000"
+    : "https://codesense-backend-zr1c.onrender.com")
+).replace(/\/+$/, "");
 
 function App() {
   const [language, setLanguage] = useState("python");
@@ -40,23 +48,43 @@ function App() {
     setResult(null);
 
     try {
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+      console.log("Connecting to CodeSense backend:", API_BASE_URL);
 
-  const response = await axios.post(
-    `${API_BASE_URL}/api/v1/review/`,
-  {
-    language,
-    code,
-  }
-  );
-
+      const response = await axios.post(
+        `${API_BASE_URL}/api/v1/review/`,
+        {
+          language,
+          code,
+        },
+        {
+          timeout: 120000,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       setResult(response.data);
     } catch (err) {
-      setError(
-        err.response?.data?.detail ||
-          "Unable to connect to the backend. Please check that your API server is running."
-      );
+      console.error("CodeSense API Error:", err);
+
+      if (err.response) {
+        const detail = err.response.data?.detail;
+        const message =
+          typeof detail === "string"
+            ? detail
+            : detail
+              ? JSON.stringify(detail)
+              : err.response.statusText || "The backend returned an error.";
+
+        setError(`Backend error (${err.response.status}): ${message}`);
+      } else if (err.code === "ECONNABORTED") {
+        setError("The review request timed out. Please try again in a moment.");
+      } else {
+        setError(
+          `Cannot reach the backend at ${API_BASE_URL}. Check the API URL and make sure the backend is available.`
+        );
+      }
     } finally {
       setLoading(false);
     }
