@@ -1,4 +1,4 @@
-from fastapi.middleware.cors import CORSMiddleware
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -17,7 +17,11 @@ app = FastAPI(
     description="AI Powered Multi-Language Code Reviewer"
 )
 
-# CORS configuration for CodeSense frontend
+
+# =====================================
+# CORS CONFIGURATION
+# =====================================
+
 origins = [
     "https://codesense-frontend-tau.vercel.app",
     "http://localhost:5173",
@@ -34,21 +38,6 @@ app.add_middleware(
 
 
 # =====================================
-# CORS CONFIGURATION
-# =====================================
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        settings.FRONTEND_URL
-    ],
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"]
-)
-
-
-# =====================================
 # REGISTER API ROUTES
 # =====================================
 
@@ -61,7 +50,6 @@ app.include_router(review_router)
 
 @app.get("/")
 async def home():
-
     return {
         "message": "Welcome to AI Code Reviewer",
         "status": "Running",
@@ -75,7 +63,6 @@ async def home():
 
 @app.get("/health")
 async def health_check():
-
     return {
         "status": "Healthy",
         "application": settings.APP_NAME
@@ -88,9 +75,7 @@ async def health_check():
 
 @app.get("/api/v1/ai/test")
 async def test_gemini():
-
     try:
-
         response = await generate_ai_response(
             "Reply with: Gemini AI connection successful!"
         )
@@ -100,7 +85,8 @@ async def test_gemini():
             "gemini_response": response
         }
 
-    except Exception:
+    except Exception as exc:
+        print(f"Gemini connection error: {exc}")
 
         raise HTTPException(
             status_code=502,
