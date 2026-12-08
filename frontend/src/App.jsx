@@ -25,7 +25,7 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://127.0.0.1:8000"
-    : "https://codesense-backend-zr1c.onrender.com")
+    : "https://ai-code-reviewer-5ysa.onrender.com")
 ).replace(/\/+$/, "");
 
 function App() {
